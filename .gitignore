@@ -9,7 +9,7 @@ pom.xml_java21
 .npmyrc
 
 ### frontend build dir ###
-/src/main/webapp/static
+
 /src/main/webapp/WEB-INF/templates/manager/index.html
 /src/main/webapp/WEB-INF/templates/index.html
 
@@ -31,3 +31,7 @@ node_modules/
 dist/
 public/
 coverage/
+/bin/
+
+### additional ###
+/opencravat
