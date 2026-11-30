@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -228,12 +230,24 @@ public class OpenCravatLauncher {
 	 * {@code resultsDir} and returns the copied files. Returns an empty list if
 	 * none were produced.
 	 */
+
+    private static Map<String, String> reportType2Ext;
+    static
+    {
+        Map<String, String> aMap = new HashMap();
+        aMap.put( "text", "tsv" );
+        aMap.put( "tsv", "tsv" );
+        aMap.put( "vcf", "vcf" );
+        aMap.put( "excel", "xls" );
+        reportType2Ext = Collections.unmodifiableMap( aMap );
+    }
+
 	private List<File> copyResultFiles( Path workDir, String reportType, File resultsDir ) throws IOException
 	{
 		if( !resultsDir.exists() )
 			Files.createDirectories( resultsDir.toPath() );
 		List<File> copied = new ArrayList<>();
-		String suffix = "." + reportType;
+        String suffix = "." + reportType2Ext.getOrDefault( reportType, reportType );
 		for ( Path entry : Files.list( workDir ).toArray( Path[]::new ) )
 		{
 			String name = entry.getFileName().toString();

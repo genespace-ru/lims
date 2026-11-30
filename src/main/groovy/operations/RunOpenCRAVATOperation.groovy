@@ -71,10 +71,12 @@ public class RunOpenCRAVATOperation extends GOperationSupport {
         // Collect project VCF files (sample-assigned only).
         // Tag value = "sampleId:absPath" (the sample names the snv_ tables); label = relative path.
         Map<String, VcfFileEntry> projectFiles = getProjectVCFFiles(prjId)
-        String[][] fileTags = projectFiles.collect { rel, e -> [
+        String[][] fileTags = projectFiles.collect { rel, e ->
+            [
                 e.sampleId + ":" + e.file.getAbsolutePath(),
                 rel
-            ] as String[] } as String[][]
+            ] as String[]
+        } as String[][]
         DynamicProperty inputVCFProp = new DynamicProperty("inputVCF", "Input VCF", String.class)
         inputVCFProp.setAttribute(BeanInfoConstants.TAG_LIST_ATTR, fileTags)
         inputVCFProp.setAttribute(BeanInfoConstants.READ_ONLY, false)
@@ -123,11 +125,11 @@ public class RunOpenCRAVATOperation extends GOperationSupport {
                         int end = line.indexOf(',', start)
                         String contig = (end >= 0 ? line.substring(start, end) : line.substring(start))
                         if (contig.startsWith("chr"))
-                            return true
+                        return true
                     }
                 }
                 else if (line.startsWith("#"))
-                    continue  // other header line
+                continue  // other header line
                 else {
                     // first data row: CHROM is the first tab-separated field
                     int tab = line.indexOf('\t')
@@ -189,16 +191,16 @@ public class RunOpenCRAVATOperation extends GOperationSupport {
         DataElementPath projectPath = DataElementPath.create(repoPath).getChildPath(projectName )
         if (projectPath.exists()) {
             def rows = db.list("SELECT path, entityID FROM file_info fi "+
-                    "INNER JOIN file_types ft ON ft.id = fi.filetype " +
-                    "WHERE project = ${prjId} AND ft.suffix='.vcf' "+
-                    "AND fi.entity = 'samples' AND fi.entityID IS NOT NULL ORDER BY fi.ID,path")
+            "INNER JOIN file_types ft ON ft.id = fi.filetype " +
+            "WHERE project = ${prjId} AND ft.suffix='.vcf' "+
+            "AND fi.entity = 'samples' AND fi.entityID IS NOT NULL ORDER BY fi.ID,path")
             for (def row : rows) {
                 String filePathStr = row.$path
                 if (filePathStr == null || filePathStr.isBlank())
-                    continue
+                continue
                 def sampleIdVal = row.$entityID
                 if (sampleIdVal == null)
-                    continue
+                continue
 
                 DataElementPath filePath = DataElementPath.create(filePathStr)
                 // filePathStr is a complete repo-root-relative path (e.g. "projects/<prj>/...").
@@ -252,7 +254,7 @@ public class RunOpenCRAVATOperation extends GOperationSupport {
             List<?> annotatorsList = annotatorsValue instanceof Object[] ? (annotatorsValue as Object[]) as List : [annotatorsValue]
             for (def a : annotatorsList) {
                 if (a != null && !a.toString().isBlank() )
-                    annotators << a.toString()
+                annotators << a.toString()
             }
         }
 
@@ -274,7 +276,7 @@ public class RunOpenCRAVATOperation extends GOperationSupport {
         File resultsDir
         try {
             runId = (int) (long) db.insert( "INSERT INTO workflow_runs (project, workflow_info, status) VALUES(?, ?, 'running')",
-                    projectId, null )
+            projectId, null )
 
             String runResultsSubdir = "workflow_run_${runId}"
 
@@ -286,8 +288,8 @@ public class RunOpenCRAVATOperation extends GOperationSupport {
             resultsDir = resultsDc.getFile( runResultsSubdir )
 
             db.update( "UPDATE workflow_runs SET params = ?::json, comment = ? WHERE id = ?",
-                    JsonOutput.toJson([inputVCF: inputVCF.getAbsolutePath(), annotators: annotators, sampleId: sampleId, reportType: reportType]),
-                    runResultsSubdir, runId )
+            JsonOutput.toJson([inputVCF: inputVCF.getAbsolutePath(), annotators: annotators, sampleId: sampleId, reportType: reportType]),
+            runResultsSubdir, runId )
         }
         catch ( Exception e ) {
             log.severe("Failed to create workflow_runs row: " + e.getMessage())
@@ -297,16 +299,16 @@ public class RunOpenCRAVATOperation extends GOperationSupport {
 
         Thread t = new Thread( {
             ProcessProgress progress = new ProcessProgress() {
-                        public void stdout(String msg) {
-                            log.info("[opencravat " + runId + "] " + msg)
-                        }
-                        public void stderr(String msg) {
-                            log.severe("[opencravat " + runId + "] " + msg)
-                        }
-                        public void finished(int exitCode) {
-                            log.info("[opencravat " + runId + "] finished with exit code " + exitCode)
-                        }
-                    }
+                public void stdout(String msg) {
+                    log.info("[opencravat " + runId + "] " + msg)
+                }
+                public void stderr(String msg) {
+                    log.severe("[opencravat " + runId + "] " + msg)
+                }
+                public void finished(int exitCode) {
+                    log.info("[opencravat " + runId + "] finished with exit code " + exitCode)
+                }
+            }
             try {
                 List<File> resultFiles = launcher.runOpencravat( inputVCF, annotators, reportType, resultsDir, progress )
                 //process result
@@ -317,7 +319,7 @@ public class RunOpenCRAVATOperation extends GOperationSupport {
                 if (reportType.equalsIgnoreCase("vcf") && sampleId != null) {
                     File vcfFile = resultFiles.find { it.name.endsWith(".vcf") }
                     if (vcfFile != null)
-                        importVCFtoSql( vcfFile, prj.$name, sampleId )
+                    importVCFtoSql( vcfFile, prj.$name, sampleId )
                 }
                 // For VCF results that use UCSC-style "chr"-prefixed contigs (e.g. chr1),
                 // record a chromosome-name mapping in the parent collection's .info so the
@@ -345,12 +347,13 @@ public class RunOpenCRAVATOperation extends GOperationSupport {
                     boolean isImportedVcf = f.name.endsWith(".vcf") && sampleId != null
                     String entity = isImportedVcf ? "samples" : "workflow_runs"
                     Long entityID = isImportedVcf ? sampleId : runId
-                    db.insert( "INSERT INTO file_info (fileName, fileType, path, size, project, entity, entityID ) VALUES(?,?,?,?,?)",
-                            f.getName(),
-                            FileTypeUtils.getOrCreateTypeId( db, f ),
-                            fPath.toString(),
-                            f.length(),
-                            projectId, entity, entityID)
+                    def len = f.length()
+                    db.insert( "INSERT INTO file_info (fileName, fileType, path, size, project, entity, entityID ) VALUES(?,?,?,?,?,?,?)",
+                    f.getName(),
+                    FileTypeUtils.getOrCreateTypeId( db, f ),
+                    fPath.toString(),
+                    len,
+                    projectId, entity, entityID)
                 }
                 db.update( "UPDATE workflow_runs SET status = ?, completion_time = NOW() WHERE id = ?", "finished", runId )
             }
@@ -358,7 +361,7 @@ public class RunOpenCRAVATOperation extends GOperationSupport {
                 log.severe( "OpenCRAVAT run " + runId + " failed: " + e.getMessage() )
                 try {
                     db.update( "UPDATE workflow_runs SET status = ?, log = ?, completion_time = NOW() WHERE id = ?",
-                            "failed", e.getMessage(), runId )
+                    "failed", e.getMessage(), runId )
                 }
                 catch ( Exception dbEx ) {
                     log.severe( "OpenCRAVAT run " + runId + ": also failed to record failure status: " + dbEx.getMessage() )
