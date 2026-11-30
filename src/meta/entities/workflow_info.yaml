@@ -96,10 +96,11 @@ workflow_info:
       layout: '{"type":"modalForm"}'
       code: com.developmentontheedge.be5.server.operations.SilentInsertOperation
   - Edit:
+      type: Groovy
       records: 1
       layout: '{"type":"modalForm"}'
       roles: ['@AllRolesExceptGuest']
-      code: com.developmentontheedge.be5.server.operations.SilentEditOperation
+      file: operations.EditWorkflowOperation.groovy
   - Delete:
       type: Groovy
       records: 2
