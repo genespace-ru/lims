@@ -46,6 +46,7 @@ samples:
 
   queries:
   - All records:
+      order: '1'
       type: 1D
       roles: '@AllRolesExceptGuest'
       layout: '{"quickType":"select"}'
@@ -95,12 +96,12 @@ samples:
             ORDER BY s.title
 
   - SNV:
+      order: '2'
       type: 1D
       roles: '@AllRolesExceptGuest'
       layout: '{"quickType":"select"}'
       code: |2-
             SELECT 
-              s.id AS "ID" ,
               s.id AS "___sampleID" ,
 
               '<sql>SELECT DISTINCT 
@@ -132,7 +133,7 @@ samples:
               <@COMMON_WHO_FIELDS 's' />
             FROM samples s
             LEFT JOIN sample_types st ON st.id = s.typeID
-            ORDER BY s.title
+            ORDER BY s.id
     
   - '*** Selection view ***':
       type: 1D_unknown
@@ -141,6 +142,7 @@ samples:
             SELECT id, title FROM samples ORDER BY title
 
   - ForProjectCard:
+      order: '3'
       type: 1D
       invisible: true
       layout: '{"hideTitle":"true", "quickType":"select"}'

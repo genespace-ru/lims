@@ -48,9 +48,7 @@ file_types:
       - Delete
       code: |2-
             SELECT 
-              ft.id AS "ID",
               ft.suffix AS "Title (suffix)",
-              ft.icon AS "Icon",
               ft.description AS "Description",
               ft.comment AS "Comment",
               <@COMMON_WHO_FIELDS 'ft' />

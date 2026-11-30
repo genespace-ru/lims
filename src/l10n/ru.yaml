@@ -5,19 +5,31 @@ ru:
       entries:
       - title: lims
       - description: Приложение lims
+    - topics: viewName
+      entries:
+      - All records: Все записи
   - _homepage_:
     - topics: displayName
       entries:
       - homepage: Главная
   - _welcome_:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - Welcome: Добро пожаловать
   - _logout_:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - Logout: Выход
   - _dictionaries_:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Справочники
@@ -62,6 +74,9 @@ ru:
       entries:
       - Login: Вход
   - samples:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Образцы
@@ -79,6 +94,9 @@ ru:
       - Created: Создан
       - Modified: Изменен
   - devices:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Устройства
@@ -90,10 +108,16 @@ ru:
       - Status: Статус
       - Statistics: Статистика
   - analyses:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Анализы
   - projects:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Проекты
@@ -119,14 +143,23 @@ ru:
       entries:
       - 'Project: ': 'Проект: '
   - device_types:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Типы устройств
   - device_statuses:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Статусы устройств
   - sample_templates:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Шаблоны
@@ -135,6 +168,9 @@ ru:
       entries:
       - displayName: Сценарии анализа
   - workflow_info:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Сценарии
@@ -150,6 +186,9 @@ ru:
       - Created: Создан
       - Modified: Изменен
   - workflow_runs:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Запуски сценариев
@@ -167,6 +206,9 @@ ru:
       - Status: Статус
       - Files for project: Файлы проекта
   - runs:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Запуски
@@ -181,22 +223,37 @@ ru:
       entries:
       - 'No runs for this project': 'Нет запусков для этого проекта'
   - run_samples:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Связь запусков и образцов
   - run_metrics:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Метрики и статистика запусков
   - run_applications:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Приложения, которые могут использоваться в запусках для анализа данных
   - sequencing_data:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Данные секвенирования для каждого связанного образца
   - task_runs:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Задачи
@@ -210,14 +267,23 @@ ru:
       - Created: Создан
       - Modified: Изменен
   - task_info:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Задачи - типы
   - qc_runs:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Контроль качества
   - snv_:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: SNV
@@ -241,14 +307,23 @@ ru:
       entries:
       - displayName: SNV транскрипты (архив)
   - attributes:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Аттрибуты
   - attribute_groups:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Группа аттрибутов
   - attribute_types:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Типы аттрибутов
@@ -261,6 +336,9 @@ ru:
       entries:
       - displayName: Правила
   - rule_sets:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Наборы правил
@@ -277,10 +355,16 @@ ru:
       entries:
       - displayName: Патогенность (основание)
   - resources:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Реестр ресурсов
   - resource_types:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Resource type
@@ -289,6 +373,9 @@ ru:
       entries:
       - displayName: Ресурсы - рекомендации
   - file_info:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Файлы
@@ -310,14 +397,23 @@ ru:
       - Sample: Образец
       - Description: Описание
   - file_types:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Типы файлов
   - uploads:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Загрузки
   - reports:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Отчеты
@@ -333,6 +429,7 @@ ru:
       - birthDay: Дата рожд.
       - changeDate: Дата изменения
       - 'no': нет
+      - 'Open in GB': Геномный браузер
       - 'yes': да
   - testtable:
     - topics: operationName
@@ -358,10 +455,16 @@ ru:
       - Value: Значение
       - Name: Имя
   - sample_types:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Типы образцов
   - attachments:
+    - topics: viewName
+      entries:
+      - All records: Все записи
     - topics: displayName
       entries:
       - displayName: Вложения

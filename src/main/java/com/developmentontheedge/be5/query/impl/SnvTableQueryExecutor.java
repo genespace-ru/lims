@@ -97,7 +97,7 @@ public class SnvTableQueryExecutor implements QueryExecutor
             "                                WHERE fi.entity = 'samples' AND fi.entityID = <parameter:_tcloneid_ /> AND ft.suffix='.vcf'\n" +
             "                                ORDER BY fi.ID DESC LIMIT 1)\n" +
             "                   ELSE '' END) ||\n" +
-            "              '&pos=' || SUBSTRING(s.vcf_chrom,4) || ':' || s.vcf_pos || '-' || s.vcf_pos+1 || '\">' ||'Open in GB'||'</a>', '')AS \"GB;<quick visible='true' />\"\n" +
+            "              '&pos=' || SUBSTRING(s.vcf_chrom,4) || ':' || s.vcf_pos || '-' || s.vcf_pos+1 || '\">' ||'{{{Open in GB}}}'||'</a>', '')AS \"GB;<quick visible='true' />\"\n" +
             "        FROM snv_<parameter:_tcloneid_ /> s\n" +
             "        LEFT JOIN systemsettings ss ON ss.section_name='lims' AND ss.setting_name='sequence_path'\n" +
             "        LEFT JOIN systemsettings sss ON sss.section_name='lims' AND sss.setting_name='tracks'\n" +
