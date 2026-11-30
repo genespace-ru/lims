@@ -128,7 +128,9 @@ workflow_runs:
       code: |-
             SELECT
             wr.id as "ID",
-            wi.title as "Workflow",
+            COALESCE(wi.title,
+              CASE WHEN wr.params->'reportType' IS NOT NULL THEN 'OpenCRAVAT' END
+            ) as "Workflow",
             wr.creation_time as "Created",
             wr.completion_time as "Completed",
             wr.status as "Status"
