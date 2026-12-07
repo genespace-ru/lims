@@ -50,6 +50,8 @@ en:
       - Sample: Sample
       - NoSample: No sample
       - NoSampleHint: Files without a sample may not be accessible in some analyses and pipelines.
+      - Import into the database: Import into the database
+      - VcfImportHint: The selected VCF files will be imported into the database (snv_ tables of the sample) and will be available in the variant viewer.
   - testtable:
     - topics: operationName
       entries:

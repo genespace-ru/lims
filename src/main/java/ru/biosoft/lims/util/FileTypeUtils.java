@@ -43,6 +43,18 @@ public class FileTypeUtils {
     }
 
     /**
+     * Whether the file name ends with a VCF extension (.vcf, .vcf.gz, case-insensitive).
+     * Used to decide whether a file can be imported into the snv_ tables via {@link ru.biosoft.lims.loader.VCFLoader}.
+     */
+    public static boolean isVCFFile( String fileName )
+    {
+        if( fileName == null )
+            return false;
+        String name = fileName.toLowerCase( Locale.ROOT );
+        return name.endsWith( ".vcf" ) || name.endsWith( ".vcf.gz" );
+    }
+
+    /**
      * Gets or creates a file type ID for the given file.
      * Matches suffixes using LIKE '%<suffix>' against the filename.
      *

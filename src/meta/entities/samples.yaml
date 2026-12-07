@@ -104,15 +104,14 @@ samples:
             SELECT 
               s.id AS "___sampleID" ,
 
-              '<sql>SELECT DISTINCT 
-                  '<a href="#!table/projects/All records/ID=' || prj.ID || '">' ||  
+              '<sql>SELECT
+                  '<a href="#!table/projects/All records/ID=' || prj.ID || '">' ||
                   prj.name || '</a>' AS "Project"
                   FROM projects prj
-                  INNER JOIN runs r ON r.project = prj.ID
-                  INNER JOIN run_samples rs ON rs.run_id = r.ID AND rs.sample_id = <var:___sampleID />
+                  INNER JOIN samples sm ON sm.project = prj.ID AND sm.ID = <var:___sampleID />
               </sql>' AS "Project;<quick visible='false' />",
-              '<sql>SELECT DISTINCT 
-                  '<a href="#!table/runs/All records/ID=' || r.ID || '">' ||  
+              '<sql>SELECT DISTINCT
+                  '<a href="#!table/runs/All records/ID=' || r.ID || '">' ||
                   r.name || '</a>' AS "Run"
                   FROM runs r
                   INNER JOIN run_samples rs ON rs.run_id = r.ID AND rs.sample_id = <var:___sampleID />
