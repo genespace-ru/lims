@@ -271,10 +271,13 @@ public class VCFLoader extends LoaderSupport
 
         String json = buildJson(format, sample);
 
-        // The VCF missing-value token "." means "no value" for ID and QUAL.
-        // QUAL is numeric (crashes parse otherwise); ID is a nullable string.
+        // The VCF missing-value token "." is kept verbatim for ID so the stored
+        // value matches the reference snv_ tables (which store "." rather than
+        // NULL). Previously it was converted to null (SQL NULL):
+        //   String idValue = ".".equals(id) ? null : id;
+        String idValue = id;
+        // QUAL is numeric (crashes parse otherwise), so "." is stored as null.
         // (FILTER is NOT NULL in the schema, so its value is stored as-is.)
-        String idValue = ".".equals(id) ? null : id;
         Double qualValue = ".".equals(qual) ? null : Double.valueOf(qual);
 
         String sql = "INSERT INTO " + snvTableName +

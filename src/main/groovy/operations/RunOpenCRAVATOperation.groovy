@@ -25,7 +25,7 @@ import groovy.json.JsonSlurper
 import ru.biosoft.access.core.DataElementPath
 import ru.biosoft.access.DataCollectionUtils
 import ru.biosoft.access.file.GenericFileDataCollection
-import ru.biosoft.lims.loader.VCFLoader
+import ru.biosoft.lims.loader.VCFImportSupport
 import ru.biosoft.lims.repository.RepositoryManager
 import ru.biosoft.lims.SystemSettings
 import ru.biosoft.nextflow.NextflowService
@@ -102,56 +102,6 @@ public class RunOpenCRAVATOperation extends GOperationSupport {
         params = DpsUtils.setValues(params, presetValues)
 
         return params
-    }
-
-    /**
-     * Whether the VCF uses UCSC-style "chr"-prefixed contigs (e.g. chr1, chrM).
-     * Such files need a chromosome-name mapping for the genome browser to align
-     * the track to a reference assembly built from Ensembl-style names.
-     *
-     * <p>Detects this from the VCF header's {@code ##contig=<ID=chr1,...>} lines
-     * and, if there are none, from the CHROM column of the first data row. Only
-     * scans the header / first record, so it is cheap even for large VCFs.
-     */
-    private boolean hasChrPrefixedContigs( File vcfFile ) {
-        try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(vcfFile))) {
-            String line
-            while ((line = br.readLine()) != null) {
-                if (line.startsWith("##contig=")) {
-                    // ##contig=<ID=chr1,length=...,...>  -> the ID is the contig name
-                    int idIdx = line.indexOf("ID=")
-                    if (idIdx >= 0) {
-                        int start = idIdx + 3
-                        int end = line.indexOf(',', start)
-                        String contig = (end >= 0 ? line.substring(start, end) : line.substring(start))
-                        if (contig.startsWith("chr"))
-                        return true
-                    }
-                }
-                else if (line.startsWith("#"))
-                continue  // other header line
-                else {
-                    // first data row: CHROM is the first tab-separated field
-                    int tab = line.indexOf('\t')
-                    String chrom = tab >= 0 ? line.substring(0, tab) : line
-                    return chrom.startsWith("chr")
-                }
-            }
-        }
-        catch (java.io.IOException e) {
-            log.warning("Could not inspect " + vcfFile.getName() + " for chr-prefixed contigs: " + e.getMessage())
-        }
-        return false
-    }
-
-    private void importVCFtoSql( File vcfFile, String projectName, Long sampleId ) throws Exception {
-        // VCFLoader.load() drops and recreates snv_<sample> / snv_meta_<sample>.
-        // Name the tables after the sample the input VCF belongs to, so the
-        // SNV viewer (samples.yaml) can find them via samples.ID.
-        def loader = new VCFLoader()
-        loader.setDb( db )
-        loader.load( vcfFile, projectName, sampleId.toString() )
-        log.info( "OpenCRAVAT output VCF " + vcfFile.getName() + " imported into snv_" + sampleId )
     }
 
     private synchronized void initLauncher() {
@@ -315,26 +265,13 @@ public class RunOpenCRAVATOperation extends GOperationSupport {
                 if (resultFiles.isEmpty()) {
                     throw new Exception( "OpenCRAVAT produced no output files of type '." + reportType + "'" )
                 }
-                // Import a VCF result to the sample's snv_ tables.
+                // Import the VCF result into the sample's snv_ tables and, for
+                // chr-prefixed contigs, record the genome-browser chromosome
+                // mapping (shared with ImportFilesToProject).
                 if (reportType.equalsIgnoreCase("vcf") && sampleId != null) {
-                    File vcfFile = resultFiles.find { it.name.endsWith(".vcf") }
-                    if (vcfFile != null)
-                    importVCFtoSql( vcfFile, prj.$name, sampleId )
-                }
-                // For VCF results that use UCSC-style "chr"-prefixed contigs (e.g. chr1),
-                // record a chromosome-name mapping in the parent collection's .info so the
-                // genome browser can align the track to the reference genome.
-                if (reportType.equalsIgnoreCase("vcf")) {
-                    GenericFileDataCollection runResultsDc = DataCollectionUtils.createSubCollection(resultsPath)
                     for (File f : resultFiles.findAll { it.name.endsWith(".vcf") }) {
-                        if (hasChrPrefixedContigs(f)) {
-                            runResultsDc.setFileInfo([
-                                name: f.getName(),
-                                type: "VCF track",
-                                properties: [ ChrMapping: "databases/ChrMapping/ChrMapping/hg38_ucsc_to_ensembl.txt" ]
-                            ] as Map<String,Object>)
-                            log.info( "OpenCRAVAT run " + runId + ": set ChrMapping for " + f.getName() )
-                        }
+                        DataElementPath fPath = resultsPath.getChildPath(f.getName())
+                        VCFImportSupport.importVCF(db, f, prj.$name, sampleId, fPath)
                     }
                 }
                 // Register every result file in file_info. The imported VCF (the
