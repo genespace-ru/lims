@@ -82,4 +82,9 @@ lims:
   - attributes/rule_sets
   - attributes/rule_set_rules
   - attributes/types
+  # test stand seed (alternative to test-hematology/*: minimal start state
+  # for reproducing the report tests; run with -DBE5_SCRIPT=test-stand/users etc.)
+  - test-stand/users
+  - test-stand/systemsettings
+  - test-stand/file_types
   includes: common
