@@ -9,6 +9,7 @@ import java.util.logging.Logger;
 import com.developmentontheedge.be5.database.DbService;
 import ru.biosoft.access.core.DataElementPath;
 import ru.biosoft.access.file.GenericFileDataCollection;
+import ru.biosoft.lims.SystemSettings;
 
 /**
  * Shared logic for importing a VCF file into a sample's {@code snv_<sample>} /
@@ -25,14 +26,28 @@ public final class VCFImportSupport
     private static final Logger log = Logger.getLogger(VCFImportSupport.class.getName());
 
     /**
-     * The hg38 UCSC-to-Ensembl chromosome-name mapping, recorded in the parent
+     * Default hg38 UCSC-to-Ensembl chromosome-name mapping, recorded in the parent
      * collection's {@code .info} when a VCF uses "chr"-prefixed contigs. The
      * genome browser uses it to align the track to an Ensembl-style reference.
+     *
+     * <p>Can be overridden by the {@code chr_mapping} system setting (section
+     * 'lims'); the mapping file itself is distributed with the genome-browser
+     * examples (https://github.com/Biosoft-ru/genome-browser-examples, directory
+     * ChrMapping) and must be installed on the server before VCF import.
      */
     public static final String CHR_MAPPING = "databases/ChrMapping/ChrMapping/hg38_ucsc_to_ensembl.txt";
 
     private VCFImportSupport()
     {
+    }
+
+    /**
+     * Chromosome-name mapping path from the {@code chr_mapping} system setting,
+     * falling back to {@link #CHR_MAPPING} when the setting is absent.
+     */
+    private static String getChrMapping()
+    {
+        return SystemSettings.getValueWithDefault("lims", "chr_mapping", CHR_MAPPING);
     }
 
     /**
@@ -64,7 +79,7 @@ public final class VCFImportSupport
             parent.setFileInfo(java.util.Map.of(
                     "name", vcfFile.getName(),
                     "type", "VCF track",
-                    "properties", java.util.Map.of("ChrMapping", CHR_MAPPING)));
+                    "properties", java.util.Map.of("ChrMapping", getChrMapping())));
             log.info("set ChrMapping for " + vcfFile.getName());
         }
     }

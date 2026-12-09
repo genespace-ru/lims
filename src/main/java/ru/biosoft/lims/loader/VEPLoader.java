@@ -63,7 +63,7 @@ public class VEPLoader extends LoaderSupport
         Object result = db.one("SELECT tablename FROM pg_tables WHERE tablename=?", snvTableName); 
         if( result == null )
             throw new NullPointerException(
-                    "SNV table '" + snvTableName + "' should alreade exists." + System.lineSeparator() +
+                    "SNV table '" + snvTableName + "' should already exist." + System.lineSeparator() +
                     "VEP data are linked to existing VCF data.");
             
         createTableFromTemplate("snv_features_", sample);

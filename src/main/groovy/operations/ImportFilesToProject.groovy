@@ -22,6 +22,7 @@ import ru.biosoft.access.core.DataCollection
 import ru.biosoft.access.core.DataElementPath
 import ru.biosoft.access.file.GenericFileDataCollection
 import ru.biosoft.lims.loader.VCFImportSupport
+import ru.biosoft.lims.loader.VEPLoader
 import ru.biosoft.lims.repository.RepositoryManager
 import ru.biosoft.util.TempFiles
 import ru.biosoft.util.archive.ArchiveFactory
@@ -69,7 +70,7 @@ public class ImportFilesToProject extends GOperationSupport {
 
         // Sample selector: a project's samples plus a "no sample" option.
         // The chosen sample is stored in file_info.entity='samples'/entityID;
-        // VCF files need this to be importable (snv_ tables are named by sample).
+        // VCF/VEP files need this to be importable (snv_ tables are named by sample).
         List<String[]> sampleTagList = [
             [
                 "",
@@ -105,8 +106,8 @@ public class ImportFilesToProject extends GOperationSupport {
         }
 
         // "Import into the database" flag. Always present: it is a no-op unless a
-        // sample is selected AND the upload contains a VCF (invoke only loads
-        // VCFs into snv_<sample> in that case). It is deliberately NOT made
+        // sample is selected AND the upload contains a VCF/VEP (invoke only loads
+        // VCFs/VEP files into snv_<sample> tables in that case). It is deliberately NOT made
         // conditional on the sample via RELOAD_ON_CHANGE — a RELOAD_ON_CHANGE
         // reload re-renders the form and detaches the file-upload control's
         // selected File objects, so the files would silently go missing.
@@ -281,16 +282,22 @@ public class ImportFilesToProject extends GOperationSupport {
             }
         }
 
-        // Import VCFs into the snv_<sample> tables (when the user opted in and
-        // a sample is set), BEFORE the success/failure message, so failures
-        // show up in it.
+        // Import VCFs and VEP files into the snv_<sample> tables (when the
+        // user opted in and a sample is set), BEFORE the success/failure
+        // message, so failures show up in it. VCFs are imported first: VEP
+        // annotations are linked to variants already present in snv_<sample>.
         int sqlImported = 0
+        int vepImported = 0
         if (importToSql && sampleId != null) {
             sqlImported = importVCFsToSql(projectId, sampleId, importedPaths, errors)
+            vepImported = importVEPsToSql(projectId, sampleId, importedPaths, errors)
         }
 
         if (errors.isEmpty()) {
-            String sqlPart = sqlImported > 0 ? ", ${sqlImported} VCF(s) imported into the database" : ""
+            def sqlParts = []
+            if (sqlImported > 0) sqlParts << "${sqlImported} VCF(s)"
+            if (vepImported > 0) sqlParts << "${vepImported} VEP file(s)"
+            String sqlPart = sqlParts ? ", " + sqlParts.join(" and ") + " imported into the database" : ""
             setResult(OperationResult.finished("Imported ${imported} file(s)${sqlPart}"))
         } else {
             setResult(OperationResult.finished("Some files failed: " + String.join("\n", errors)))
@@ -345,6 +352,46 @@ public class ImportFilesToProject extends GOperationSupport {
                 count++
             } catch (Exception e) {
                 log.severe("VCF import failed for ${fileName}: ${e.message}")
+                errors.add("Failed to import ${fileName} into the database: ${e.message}")
+            }
+        }
+        return count
+    }
+
+    /**
+     * Imports the sample-assigned VEP annotation files into the snv_ /
+     * snv_features_ tables of the sample via VEPLoader. VEP rows are linked
+     * to variants already present in snv_<sample> (SNV-level fields are
+     * merged into the row's attributes JSON, per-transcript data goes to
+     * snv_features_<sample>), so the VCFs must be imported first — this
+     * method runs after the VCF pass.
+     */
+    private int importVEPsToSql(Long projectId, Long sampleId, List<String> importedPaths, List<String> errors) {
+        def prjRow = db.recordWithParams("SELECT name FROM projects WHERE id = ?", projectId)
+        String prjName = prjRow?.getString("name")
+        int count = 0
+        for (String pathStr in importedPaths) {
+            String fileName = new File(pathStr).getName()
+            if (!FileTypeUtils.isVEPFile(fileName)) continue
+
+            File absFile = resolveRepositoryFile(pathStr)
+            if (absFile == null || !absFile.exists()) {
+                errors.add("VEP import: file not found: ${fileName}")
+                continue
+            }
+            try {
+                VEPLoader loader = new VEPLoader()
+                loader.setDb(db)
+                loader.load(absFile, prjName, String.valueOf(sampleId))
+                count++
+            } catch (NullPointerException e) {
+                // VEPLoader.preload throws NPE when snv_<sample> does not
+                // exist yet: VEP annotations can only be linked to variants
+                // loaded from the sample's VCF file.
+                log.severe("VEP import failed for ${fileName}: ${e.message}")
+                errors.add("VEP import ${fileName}: SNV table for the sample is missing — import the sample's VCF file first")
+            } catch (Exception e) {
+                log.severe("VEP import failed for ${fileName}: ${e.message}")
                 errors.add("Failed to import ${fileName} into the database: ${e.message}")
             }
         }

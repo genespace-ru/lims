@@ -55,6 +55,18 @@ public class FileTypeUtils {
     }
 
     /**
+     * Whether the file name ends with the VEP extension (.vep, case-insensitive).
+     * Used to decide whether a file can be imported into the snv_ / snv_features_
+     * tables via {@link ru.biosoft.lims.loader.VEPLoader}.
+     */
+    public static boolean isVEPFile( String fileName )
+    {
+        if( fileName == null )
+            return false;
+        return fileName.toLowerCase( Locale.ROOT ).endsWith( ".vep" );
+    }
+
+    /**
      * Gets or creates a file type ID for the given file.
      * Matches suffixes using LIKE '%<suffix>' against the filename.
      *

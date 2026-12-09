@@ -51,7 +51,7 @@ en:
       - NoSample: No sample
       - NoSampleHint: Files without a sample may not be accessible in some analyses and pipelines.
       - Import into the database: Import into the database
-      - VcfImportHint: The selected VCF files will be imported into the database (snv_ tables of the sample) and will be available in the variant viewer.
+      - VcfImportHint: The selected VCF and VEP files will be imported into the database (snv_ tables of the sample) and will be available in the variant viewer. Import VCF files first — VEP annotations are linked to the variants loaded from them.
   - testtable:
     - topics: operationName
       entries:

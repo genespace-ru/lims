@@ -17,8 +17,18 @@ public abstract class LoaderSupport implements Loader
     protected Logger log = Logger.getLogger(Loader.class.getName());
     int lineNumber = 1;
     
-    @Inject 
+    @Inject
     protected DbService db;
+
+    /**
+     * Manually assigns the injected DbService (loaders have an implicit
+     * no-arg constructor, so a plain {@code new VCFLoader()} does not get
+     * field injection; callers outside Guice should set this first).
+     */
+    public void setDb(DbService db)
+    {
+        this.db = db;
+    }
 
 	public void checkFormat(File file) throws Exception
 	{

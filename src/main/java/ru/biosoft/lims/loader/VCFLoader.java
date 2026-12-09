@@ -44,16 +44,6 @@ public class VCFLoader extends LoaderSupport
     protected String snvTableName;
     protected String metaTableName;
 
-    /**
-     * Manually assigns the injected DbService (VCFLoader has an implicit
-     * no-arg constructor, so a plain {@code new VCFLoader()} does not get
-     * field injection; callers outside Guice should set this first).
-     */
-    public void setDb(DbService db)
-    {
-        this.db = db;
-    }
-
     protected void preload(File file, String project, String sample)
     {
         snvTableName  = "snv_"      + sample;
