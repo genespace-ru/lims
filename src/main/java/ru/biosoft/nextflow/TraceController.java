@@ -1,12 +1,18 @@
 package ru.biosoft.nextflow;
 
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -23,6 +29,7 @@ import javax.json.JsonValue;
 import javax.servlet.RequestDispatcher;
 
 import com.developmentontheedge.be5.database.DbService;
+import com.developmentontheedge.be5.database.QRec;
 import com.developmentontheedge.be5.web.Request;
 import com.developmentontheedge.be5.web.Response;
 
@@ -38,6 +45,10 @@ public class TraceController extends NextflowController
     protected NextflowService nf;
 
     private static final Logger log = Logger.getLogger( TraceController.class.getName() );
+
+    // Cap for a single task log copied into task_runs.log — guards against huge
+    // .command.log files bloating the database and the log popup.
+    private static final int MAX_TASK_LOG_BYTES = 2 * 1024 * 1024;
 
     // Create a thread pool for background tasks
     private final ExecutorService executor = Executors.newFixedThreadPool( 10 );
@@ -108,6 +119,7 @@ public class TraceController extends NextflowController
         Long projectId = db.oneLong( "SELECT project FROM workflow_runs WHERE id=?", workflowId );
         JsonArray tasks = body.getJsonArray( "tasks" );
         processTasks( tasks, workflowId, projectId );
+        syncTaskLogs( workflowId );
     	
     	return "{ \"workflowId\":\"" + workflowId + "\", \"status\":\"OK\"}";
     }
@@ -169,6 +181,11 @@ public class TraceController extends NextflowController
 
     protected String complete(Request req, JsonObject body, int workflowId) throws Exception
     {
+        // Final log sync: work directories of failed tasks still exist at this
+        // point. For succeeded tasks nextflow's cleanup has already removed the
+        // .command.* files, so their logs stay as synced during the run.
+        syncTaskLogs( workflowId );
+
         JsonObject wf = body.getJsonObject( "workflow" );
 
         boolean success = wf.getBoolean( "success", false );
@@ -206,8 +223,89 @@ public class TraceController extends NextflowController
     {
         db.updateRaw( "INSERT INTO nf_heartbeat(workflow_id, heartbeat_request) VALUES (?, ?::jsonb)",
         		workflowId, body.toString());
-    	
+
+        // Near-live log update: a long-running task keeps appending to its
+        // .command.log while the workflow is in progress.
+        syncTaskLogs( workflowId );
+
         return "{ \"workflowId\":\"" + workflowId + "\", \"status\":\"OK\"}";
+    }
+
+    /**
+     * Copies nextflow task logs from the tasks' work directories into task_runs.log.
+     * <p>
+     * The tower progress payload carries no log content — only the task work
+     * directory (stored in task_runs.run_info by {@link #processTasks}). Nextflow
+     * writes task stdout/stderr to .command.log (combined), .command.out and
+     * .command.err inside that directory. Nextflow's cleanup deletes these files
+     * when a task succeeds, so this sync runs on every progress/heartbeat callback
+     * and captures logs while tasks run; after completion the last synced content
+     * remains in task_runs.log.
+     */
+    private void syncTaskLogs( int workflowId )
+    {
+        try
+        {
+            List<QRec> tasks = db.listWithParams(
+                    "SELECT id, run_info->>'workdir' AS workdir FROM task_runs WHERE workflow=?", workflowId );
+            for( QRec task : tasks )
+            {
+                String logText = readTaskLog( task.getString( "workdir" ) );
+                if( logText != null && !logText.isBlank() )
+                    db.updateRaw( "UPDATE task_runs SET log=? WHERE id=?", logText, task.getLong( "id" ) );
+            }
+        }
+        catch( Exception e )
+        {
+            log.warning( "Failed to sync task logs for workflow " + workflowId + ": " + e.getMessage() );
+        }
+    }
+
+    private String readTaskLog( String workdir )
+    {
+        if( workdir == null || workdir.isBlank() )
+            return null;
+        Path dir = Paths.get( workdir );
+        // .command.log is the combined stdout+stderr file written by the task wrapper
+        String combined = readBounded( dir.resolve( ".command.log" ) );
+        if( combined != null && !combined.isBlank() )
+            return combined;
+        String out = readBounded( dir.resolve( ".command.out" ) );
+        String err = readBounded( dir.resolve( ".command.err" ) );
+        if( out == null && err == null )
+            return null;
+        StringBuilder sb = new StringBuilder();
+        if( out != null && !out.isBlank() )
+            sb.append( out );
+        if( err != null && !err.isBlank() )
+        {
+            if( sb.length() > 0 )
+                sb.append( "\n" );
+            sb.append( err );
+        }
+        return sb.toString();
+    }
+
+    private String readBounded( Path file )
+    {
+        try
+        {
+            if( !Files.isRegularFile( file ) )
+                return null;
+            try( InputStream in = Files.newInputStream( file ) )
+            {
+                byte[] buf = in.readNBytes( MAX_TASK_LOG_BYTES + 1 );
+                String text = new String( buf, StandardCharsets.UTF_8 );
+                if( buf.length > MAX_TASK_LOG_BYTES )
+                    text = text.substring( 0, MAX_TASK_LOG_BYTES ) + "\n... [log truncated] ...\n";
+                return text;
+            }
+        }
+        catch( Exception e )
+        {
+            log.warning( "Failed to read task log " + file + ": " + e.getMessage() );
+            return null;
+        }
     }
 
 }

@@ -113,7 +113,7 @@ workflow_runs:
   - ForProjectCard:
       type: 1D
       invisible: true
-      layout: '{"hideTitle":"true", "quickType":"select"}'
+      layout: '{"hideTitle":"true", "quickType":"select", "tableBox":"autoRefreshTable", "autoRefresh":30}'
       roles: ['@AllRolesExceptGuest']
       operations:
       - DeleteWorkflowRun
@@ -133,7 +133,9 @@ workflow_runs:
             ) as "Workflow",
             wr.creation_time as "Created",
             wr.completion_time as "Completed",
-            wr.status as "Status"
+            wr.status as "Status",
+            'view' AS "Log",
+            '<link class="open-in-modal" table="task_runs" queryName="ForWorkflow" using="ID" columns="ID" />' AS ";Log"
             FROM workflow_runs wr
             LEFT JOIN workflow_info wi ON wi.ID = wr.workflow_info
             WHERE wr.project = <parameter:___prjID />

@@ -204,6 +204,7 @@ ru:
       - Created: Создан
       - Completed: Завершен
       - Status: Статус
+      - Log: Журнал
       - Files for project: Файлы проекта
   - runs:
     - topics: viewName
@@ -254,6 +255,8 @@ ru:
     - topics: viewName
       entries:
       - All records: Все записи
+      - ForWorkflow: Задачи сценария
+      - TaskLog: Журнал задачи
     - topics: displayName
       entries:
       - displayName: Задачи
@@ -266,6 +269,18 @@ ru:
       - Parameters: Параметры
       - Created: Создан
       - Modified: Изменен
+    - topics: ForWorkflow
+      entries:
+      - Task: Задача
+      - Status: Статус
+      - Start: Начат
+      - End: Завершен
+      - Log: Журнал
+    - topics: TaskLog
+      entries:
+      - Task: Задача
+      - Log: Журнал
+      - 'Log is not available yet': 'Журнал пока недоступен'
   - task_info:
     - topics: viewName
       entries:

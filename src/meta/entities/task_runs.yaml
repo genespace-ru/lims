@@ -104,9 +104,67 @@ task_runs:
             JOIN task_info ti ON tr.task_info = ti.ID
             ORDER BY tr.creationDate___ DESC
             
+  # Tasks of one workflow run. Opened in a popup from the workflow_runs
+  # ForProjectCard 'Log' column; the workflow run ID is passed as the ID
+  # parameter by the link cell.
+  # The 'Log' column is a native <details>/<summary> widget (cells are rendered
+  # as raw HTML — see attachments.yaml): clicking 'view' expands the task log
+  # inline in the row, clicking again collapses it. The log is HTML-escaped and
+  # wrapped in <pre> so newlines and markup survive.
+  - ForWorkflow:
+      type: 1D
+      invisible: true
+      layout: '{"defaultPageLimit":50}'
+      roles: ['@AllRolesExceptGuest']
+      code: |-
+            SELECT
+            tr.id AS "ID",
+            COALESCE(ti.title, tr.run_info->>'name') AS "Task",
+            tr.status AS "Status",
+            tr.start AS "Start",
+            tr."end" AS "End",
+            CASE WHEN tr.log IS NOT NULL AND tr.log <> ''
+              THEN CONCAT(
+                '<details><summary style="color:#007bff;cursor:pointer;">view</summary>',
+                '<pre style="min-width:50vw;max-height:65vh;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:4px 0;background:#f6f8fa;padding:6px;">',
+                replace(replace(replace(tr.log, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'),
+                '</pre></details>')
+              ELSE '' END AS "Log"
+            FROM task_runs tr
+            LEFT JOIN task_info ti ON ti.ID = tr.task_info
+            WHERE tr.workflow = <parameter:ID />
+            ORDER BY tr.task_run_id, tr.id
+
+  # Log text of one task (task_runs ID passed as the ID parameter). Not linked
+  # from ForWorkflow anymore — its 'Log' column expands the log inline via a
+  # <details> widget — kept as a standalone deep-link view of a single task log.
+  # The log is HTML-escaped and wrapped in <pre> so newlines and markup survive
+  # cell rendering (cells are inserted as HTML).
+  - TaskLog:
+      type: 1D
+      invisible: true
+      roles: ['@AllRolesExceptGuest']
+      code: |-
+            SELECT
+            tr.id AS "ID",
+            COALESCE(ti.title, tr.run_info->>'name') AS "Task",
+            CASE WHEN tr.log IS NOT NULL AND tr.log <> ''
+              THEN CONCAT(
+                '<pre style="min-width:50vw;max-height:65vh;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:0;">',
+                replace(replace(replace(tr.log, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'),
+                '</pre>')
+              ELSE '{{{Log is not available yet}}}'
+            END AS "Log"
+            FROM task_runs tr
+            LEFT JOIN task_info ti ON ti.ID = tr.task_info
+            WHERE tr.id = <parameter:ID />
+
   - '*** Selection view ***':
       type: 1D_unknown
       roles: '@AllRolesExceptGuest'
       code: |2-
-            SELECT id, title FROM task_runs tr ORDER BY title
+            SELECT tr.id, COALESCE(ti.title, tr.status || ' #' || tr.task_run_id)
+            FROM task_runs tr
+            LEFT JOIN task_info ti ON ti.ID = tr.task_info
+            ORDER BY 2
           
