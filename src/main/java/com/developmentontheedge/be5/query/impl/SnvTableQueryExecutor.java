@@ -87,7 +87,7 @@ public class SnvTableQueryExecutor implements QueryExecutor
             "            '/_snvid_=' || s.ID || '\">Card</>' AS \"Details\",\n" +
             "            \n" +
             "            s.attributes AS \"Attributes;<quick visible='false' />\",\n" +
-            "            COALESCE('<a target=\"_blank\" href=\"/static-extra/genomebrowser2.html#de=' || ss.setting_value || '&track=' || sss.setting_value ||\n" +
+            "            COALESCE('<a target=\"_blank\" href=\"' || COALESCE(sgu.setting_value, '/static-extra/genomebrowser2.html') || '#de=' || ss.setting_value || '&track=' || sss.setting_value ||\n" +
             "              (CASE WHEN (SELECT fi.path FROM file_info fi\n" +
             "                          INNER JOIN file_types ft ON ft.id = fi.filetype\n" +
             "                          WHERE fi.entity = 'samples' AND fi.entityID = <parameter:_tcloneid_ /> AND ft.suffix='.vcf'\n" +
@@ -101,6 +101,7 @@ public class SnvTableQueryExecutor implements QueryExecutor
             "        FROM snv_<parameter:_tcloneid_ /> s\n" +
             "        LEFT JOIN systemsettings ss ON ss.section_name='lims' AND ss.setting_name='sequence_path'\n" +
             "        LEFT JOIN systemsettings sss ON sss.section_name='lims' AND sss.setting_name='tracks'\n" +
+        "        LEFT JOIN systemsettings sgu ON sgu.section_name='lims' AND sgu.setting_name='genomebrowser_url'\n" +
             "        ORDER BY s.isAttached DESC, s.id\n" +
             "        ";
 
